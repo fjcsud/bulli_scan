@@ -300,17 +300,23 @@ def chat_window():
   const stateKey = '__bunriscanChatViewport';
   if (!window[stateKey]) {
     const update = () => {
-      const inputArea = document.querySelector('[data-testid="stChatInput"]');
-      const focusInInput = inputArea && inputArea.contains(document.activeElement);
+      const input = document.activeElement;
+      const focusInChatInput = input instanceof Element
+        && input.matches('[data-testid="stChatInputTextArea"]');
+      const isMobile = window.matchMedia('(max-width: 640px), (pointer: coarse)').matches;
       const visualHeight = window.visualViewport
         ? window.visualViewport.height
         : window.innerHeight;
-      const keyboardOpen = window.visualViewport
-        && window.innerHeight - visualHeight > 80;
-      const height = window.visualViewport && (focusInInput || keyboardOpen)
-        ? visualHeight
+      const keyboardFallbackHeight = window.innerHeight - Math.min(280, window.innerHeight * 0.4);
+      const height = focusInChatInput && isMobile
+        ? Math.min(visualHeight, keyboardFallbackHeight)
         : window.innerHeight;
       document.documentElement.style.setProperty('--chat-vh', `${height}px`);
+    };
+    const updateAfterKeyboard = () => {
+      update();
+      window.setTimeout(update, 150);
+      window.setTimeout(update, 400);
     };
     const focusChatInputOnTap = event => {
       const target = event.target instanceof Element ? event.target : null;
@@ -318,14 +324,21 @@ def chat_window():
       if (input && !input.disabled) input.focus({ preventScroll: true });
     };
     window[stateKey] = update;
-    document.addEventListener('focusin', update);
+    document.addEventListener('focusin', event => {
+      if (event.target instanceof Element
+          && event.target.matches('[data-testid="stChatInputTextArea"]')) {
+        updateAfterKeyboard();
+      } else {
+        update();
+      }
+    });
     document.addEventListener('focusout', () => requestAnimationFrame(update));
     document.addEventListener('pointerdown', focusChatInputOnTap, true);
     document.addEventListener('touchstart', focusChatInputOnTap, { capture: true, passive: true });
     window.addEventListener('resize', update);
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', update);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', updateAfterKeyboard);
   }
-  windowstateKey;
+  window[stateKey]();
 })();
 </script>
 """, unsafe_allow_javascript=True)
