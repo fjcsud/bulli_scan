@@ -318,23 +318,40 @@ def chat_window():
       window.setTimeout(update, 150);
       window.setTimeout(update, 400);
     };
+    const cancelPendingConversationFocus = () => {
+      window.__bunriscanChatFocusGeneration =
+        (window.__bunriscanChatFocusGeneration || 0) + 1;
+    };
     const focusChatInputOnTap = event => {
       const target = event.target instanceof Element ? event.target : null;
       const input = target && target.closest('[data-testid="stChatInputTextArea"]');
-      if (input && !input.disabled) input.focus({ preventScroll: true });
+      if (input && !input.disabled) {
+        cancelPendingConversationFocus();
+        if (document.activeElement !== input) input.focus({ preventScroll: true });
+      }
     };
     window[stateKey] = update;
     document.addEventListener('focusin', event => {
       if (event.target instanceof Element
           && event.target.matches('[data-testid="stChatInputTextArea"]')) {
+        cancelPendingConversationFocus();
         updateAfterKeyboard();
       } else {
         update();
       }
     });
+    document.addEventListener('input', event => {
+      if (event.target instanceof Element
+          && event.target.matches('[data-testid="stChatInputTextArea"]')) {
+        cancelPendingConversationFocus();
+      }
+    });
     document.addEventListener('focusout', () => requestAnimationFrame(update));
-    document.addEventListener('pointerdown', focusChatInputOnTap, true);
-    document.addEventListener('touchstart', focusChatInputOnTap, { capture: true, passive: true });
+    if (window.PointerEvent) {
+      document.addEventListener('pointerdown', focusChatInputOnTap, true);
+    } else {
+      document.addEventListener('touchstart', focusChatInputOnTap, { capture: true, passive: true });
+    }
     window.addEventListener('resize', update);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', updateAfterKeyboard);
   }
