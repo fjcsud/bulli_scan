@@ -19,9 +19,40 @@ if not YOLO_MODEL_PATH.is_absolute():
 YOLO_CONFIDENCE = float(os.getenv("YOLO_CONFIDENCE", "0.25"))
 YOLO_IMAGE_SIZE = 640
 
-# best.pt 안의 학습 라벨이 rules.json의 id/이름/별칭과 다르면 아래에 직접 연결하세요.
-# 작성 예시: {"학습된_라벨명": "delivery_plastic"}; 오른쪽 값은 반드시 rules.json의 id여야 합니다.
-YOLO_CLASS_TO_ITEM_ID = {}
+
+# data.yaml의 29개 학습 라벨을 rules.json의 일반 재질 규칙 또는 기존 품목 규칙에 연결합니다.
+# 라벨 이름은 data.yaml과 정확히 같아야 하고, 오른쪽 값은 rules.json의 id여야 합니다.
+YOLO_CLASS_TO_ITEM_ID = {
+    "종이": "material_paper",
+    "종이팩": "milk_carton",
+    "종이컵": "material_paper_cup",
+    "캔류": "material_can",
+    "재사용 유리(소주병 + 맥주병)": "soju_bottle",
+    "갈색 유리": "material_glass_bottle",
+    "녹색 유리": "material_glass_bottle",
+    "백색 유리": "material_glass_bottle",
+    "기타 유리": "material_other_glass",
+    "페트": "material_pet",
+    "플라스틱": "material_plastic",
+    "비닐": "material_vinyl",
+    "종이 + 이물질": "material_paper_dirty",
+    "종이컵 + 이물질": "material_paper_cup_dirty",
+    "캔 + 이물질": "material_can_dirty",
+    "기타유리 + 이물질": "material_other_glass_dirty",
+    "페트 + 이물질 + 다중포장재": "material_pet_dirty_multi",
+    "페트 + 이물질": "material_pet_dirty",
+    "플라스틱 + 이물질": "material_plastic_dirty",
+    "비닐 + 이물질": "material_vinyl_dirty",
+    "재사용 유리(소주병 + 맥주병) + 다중포장재": "material_glass_multi",
+    "갈색 유리 + 다중포장재": "material_glass_multi",
+    "녹색 유리 + 다중포장재": "material_glass_multi",
+    "백색 유리 + 다중포장재": "material_glass_multi",
+    "페트 + 다중포장재": "material_pet_multi",
+    "흰색 스티로폼": "styrofoam_clean",
+    "컬러 스티로폼": "material_colored_styrofoam",
+    "스티로폼 + 이물질": "material_styrofoam_dirty",
+    "건전지": "battery",
+}
 # 붐비면(503 등) 다음 모델로 자동 전환. .env 의 GEMINI_MODEL 이 있으면 맨 앞에.
 MODELS = list(dict.fromkeys(m for m in [os.getenv("GEMINI_MODEL"), "gemini-3.8-flash",
                                          "gemini-3.6-flash", "gemini-3.5-flash-lite"] if m))
