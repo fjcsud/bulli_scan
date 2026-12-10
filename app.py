@@ -312,9 +312,16 @@ def chat_window():
         : window.innerHeight;
       document.documentElement.style.setProperty('--chat-vh', `${height}px`);
     };
+    const focusChatInputOnTap = event => {
+      const target = event.target instanceof Element ? event.target : null;
+      const input = target && target.closest('[data-testid="stChatInputTextArea"]');
+      if (input && !input.disabled) input.focus({ preventScroll: true });
+    };
     window[stateKey] = update;
     document.addEventListener('focusin', update);
     document.addEventListener('focusout', () => requestAnimationFrame(update));
+    document.addEventListener('pointerdown', focusChatInputOnTap, true);
+    document.addEventListener('touchstart', focusChatInputOnTap, { capture: true, passive: true });
     window.addEventListener('resize', update);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', update);
   }
