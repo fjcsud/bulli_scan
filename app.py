@@ -128,10 +128,12 @@ header[data-testid="stHeader"] {{ display:none; }}
 .ask {{ color:var(--sub); font-size:.92rem; padding-bottom:.5rem; }}
 .small {{ color:#8A948E; font-size:.78rem; }}
 .empty {{ color:var(--sub); font-size:.93rem; line-height:1.6; }}
-.st-key-reportrow {{ align-items:center; gap:.3rem; flex-wrap:wrap; }}
+.st-key-reportrow {{ width:100% !important; align-items:center; justify-content:space-between; gap:.3rem; flex-wrap:nowrap; }}
+.st-key-reportrow [data-testid="stElementContainer"]:last-child {{ margin-left:auto; position:relative; left:-2px; }}
 .st-key-reportrow span {{ white-space:nowrap; }}
 .st-key-reportrow button {{ border:none !important; background:transparent !important; padding:0 !important; min-height:0;
-  color:var(--sub) !important; text-decoration: underline; }}
+  color:var(--sub) !important; text-decoration:none; }}
+.st-key-reportrow button p {{ display:inline-block; text-decoration:none; border-bottom:1px solid currentColor; line-height:1.2; }}
 /* ── 챗봇 창 ── */
 [role="dialog"] > h2 {{ display:none !important; }}
 .st-key-chathead {{ align-items:center; flex-wrap:nowrap; gap:.4rem; padding-right:2rem; border-bottom:1px solid var(--line); padding-bottom:.5rem; }}
@@ -157,6 +159,7 @@ header[data-testid="stHeader"] {{ display:none; }}
 .st-key-chips button p {{ font-size:.82rem; white-space:nowrap; }}
 [data-testid="stChatInputTextArea"] {{ font-size:.92rem; }}
 .demo {{ color:#8A948E; font-size:.78rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:.3rem; }}
+.st-key-more [data-testid="stPopoverButton"] > div > div[aria-hidden="true"] {{ display:none !important; }}
 .st-key-back button, .st-key-more button {{ border:none !important; background:transparent !important; padding:0 .3rem; }}
 .st-key-back button p {{ font-size:1.4rem !important; color:#1E2A24; }}
 /* ── 폰(좁은 화면): 배치는 그대로, 글자·여백만 줄이기 ── */
@@ -182,7 +185,7 @@ header[data-testid="stHeader"] {{ display:none; }}
   .ask, .empty {{ font-size:.74rem; }}
   .st-key-askbox {{ padding:.5rem; }}
   .st-key-askrow {{ gap:.3rem; }}
-  .st-key-reportrow {{ gap:0 .3rem; }}
+  .st-key-reportrow {{ gap:.3rem; flex-wrap:nowrap; justify-content:space-between; }}
   .st-key-camcol [data-testid="stFileUploaderDropzone"] {{ min-height: var(--cam-h); padding:.5rem; }}
   .st-key-chips button p {{ font-size:.74rem; }}
   .st-key-chips button {{ padding:.1rem .6rem; min-height:28px; }}
