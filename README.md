@@ -64,7 +64,8 @@ YOLO_MODEL_PATH=[YOLO 모델 파일 경로, 선택 사항]
 
 YOLO_CONFIDENCE=0.25
 
-*Gemini API 키가 없을 경우 데모 모드로 실행됩니다. 
+*Gemini API 키가 없을 경우 데모 모드로 실행됩니다.
+
 *프로젝트 기본 YOLO 모델을 사용하지 않는 경우 YOLO_MODEL_PATH를 지정해 주세요.
 
 ## 실행
