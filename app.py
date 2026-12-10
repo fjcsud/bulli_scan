@@ -430,6 +430,15 @@ def result_card():
             if rule.get("source"):
                 st.markdown(f'<div class="small">근거: {esc(rule["source"])}'
                             + (f' · {esc(rule["note"])}' if rule.get("note") else "") + '</div>', unsafe_allow_html=True)
+            if g.get("yolo_fallback"):
+                st.markdown(f'<div class="small">YOLO 로컬 모델 결과 · {esc(str(g.get("why", "")))}</div>',
+                            unsafe_allow_html=True)
+            elif g.get("yolo_class"):
+                st.markdown(f'<div class="small">YOLO 감지: {esc(str(g["yolo_class"]))} '
+                            f'({float(g.get("yolo_confidence", 0)):.0%})</div>', unsafe_allow_html=True)
+            if g.get("yolo_error"):
+                st.markdown(f'<div class="small">YOLO 분석을 사용하지 못했어요: {esc(str(g["yolo_error"]))}</div>',
+                            unsafe_allow_html=True)    
             if g.get("demo"):
                 st.markdown(f'<div class="small">⚠️ 데모 응답이에요 ({esc(str(g.get("why")))})</div>', unsafe_allow_html=True)
 
