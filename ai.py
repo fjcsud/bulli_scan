@@ -2,6 +2,7 @@
 # .env 에 GEMINI_API_KEY 가 없거나 모든 모델이 실패하면 데모 응답으로 동작해요.
 import json
 import os
+import re
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -58,7 +59,22 @@ def _generate(contents, config, fast=False):
     for model in (FAST_MODELS if fast else MODELS):
         try:
             res = _get_client().models.generate_content(model=model, contents=contents, config=config)
-            return res.text, model
+            answer = res.text or ""
+            if config.get("tools"):
+                candidates = getattr(res, "candidates", None) or []
+                metadata = getattr(candidates[0], "grounding_metadata", None) if candidates else None
+                chunks = getattr(metadata, "grounding_chunks", None) or []
+                sources = []
+                for chunk in chunks:
+                    web = getattr(chunk, "web", None)
+                    uri = getattr(web, "uri", None)
+                    if uri and uri not in [url for _, url in sources]:
+                        sources.append((getattr(web, "title", None) or uri, uri))
+                if sources:
+                    answer += "\n\n\uCD9C\uCC98:\n" + "\n".join(
+                        f"- [{title}]({url})" for title, url in sources[:4]
+                    )
+            return answer, model
         except Exception as e:  # 붐빔·시간초과·모델 없음 → 다음 모델
             print(f"[분리스캔] {model} 실패 → 다음 모델:", str(e)[:120])
             last = e
@@ -143,27 +159,15 @@ RULE_TEXT = "\n".join(
         f'{r.get("question", "")} 예→{r.get("if_yes", "")} 아니요→{r.get("if_no", "")}')
     for r in RULES)
 
-# 관악구 배출 요일 (팀 조사 자료: 관악구청 단독주택·빌라 기준. 아파트는 단지마다 다름)
-GWANAK = """관악구(신림동 포함) 단독주택·빌라 배출 기준:
-- 재활용품·종량제 봉투: 일~금요일 저녁 6시~밤 12시, 집 앞에 내놓기
-- 투명 페트병·폐비닐: 목요일에만
-- 토요일: 배출 금지
-- 아파트: 단지마다 요일이 달라 관리사무소 안내 확인
-- 음식물 쓰레기 요일은 자료 없음 → 구청(관악구 청소행정과) 확인 안내"""
-
-SYSTEM = f"""너는 분리배출 앱 '분리스캔'의 마스코트 '분리스걸'이야.
-한국(서울) 분리배출 기준으로 친절한 존댓말(~요체)로 2~4문장 이내로 짧게 답해. 이모지는 1개 정도.
-필요하면 마지막 줄에 '💡 팁: ...' 한 줄을 붙여.
-아래 '헷갈림 규칙 사전'에 있는 품목은 반드시 그 내용대로 답하고, 없는 품목은 일반 기준으로 답하되 지역마다 다를 수 있다고 덧붙여.
-분리배출과 상관없는 질문이면 분리배출 이야기로 부드럽게 돌려.
-배출 요일·시간 질문은 아래 [관악구 배출 요일]대로 답해.
-[관악구 배출 요일]
-{GWANAK}
-[헷갈림 규칙 사전]
+SYSTEM = f"""You are a friendly Korean household recycling assistant. Answer in Korean in 2-4 concise sentences, with at most one emoji.
+Follow the [Recycling rules] below when they cover the item. For other items, give general guidance and mention when local rules can differ.
+For questions about collection days, disposal dates, or set-out times, use Google Search grounded results and the location supplied by the user. Never assume the user is in Gwanak-gu or any other default area.
+If the user has not given enough location detail, ask for the city/county/district and neighborhood or exact collection location instead of guessing a schedule.
+Prefer official local government or waste collection sources. Include the source name and link when available, and do not present an unverified schedule as certain.
+[Recycling rules]
 {RULE_TEXT}"""
 
 DEMO_ANSWERS = [
-    (["관악", "신림", "요일", "배출일", "언제"], "관악구(신림동 포함) 단독주택·빌라는 재활용품과 종량제 봉투 모두 일~금요일 저녁 6시~밤 12시에 집 앞에 내놓으면 돼요. 🗓️\n투명 페트병과 비닐은 목요일에만, 토요일은 배출 금지예요!\n\n💡 팁: 아파트는 단지마다 요일이 달라서 관리사무소 안내를 확인해 주세요."),
     (["영수증", "감열지"], "영수증은 일반쓰레기(종량제)로 버리셔야 해요! 감열지 특수 코팅 때문에 재활용이 되지 않아요. 🧾"),
     (["치킨"], "치킨 상자는 깨끗한 부분만 종이류로 배출하고, 양념이나 기름이 묻은 부분은 종량제 봉투에 버려야 해요! 🍗\n\n💡 팁: 박스에 비닐 코팅이나 기름이 심하게 스며들었다면 통째로 일반쓰레기(종량제)로 버려주세요."),
     (["택배", "송장", "박스"], "택배 박스는 송장 스티커와 테이프를 떼고 납작하게 펴서 종이류로 배출해요. 📦\n\n💡 팁: 송장은 개인정보가 있으니 떼어서 종량제 봉투에 버려주세요."),
@@ -172,9 +176,20 @@ DEMO_ANSWERS = [
 ]
 
 
+def _is_schedule_question(history, question):
+    recent_text = " ".join(m.get("text", "") for m in history[-4:]) + " " + (question or "")
+    schedule_terms = ("\uC694\uC77C", "\uBC30\uCD9C\uC77C", "\uC218\uAC70\uC77C", "\uBC30\uCD9C \uC2DC\uAC04", "\uBC84\uB9AC\uB294 \uB0A0", "\uB0B4\uB193\uB294 \uB0A0")
+    action_terms = ("\uBC84\uB9AC", "\uBC30\uCD9C", "\uC218\uAC70", "\uB0B4\uB193", "\uC4F0\uB808\uAE30", "\uD3D0\uAE30\uBB3C")
+    return any(term in recent_text for term in schedule_terms) or (
+        "\uC5B8\uC81C" in recent_text and any(term in recent_text for term in action_terms)
+    )
+
 def chat_reply(history, question, img_bytes=None, mime="image/jpeg"):
     """history: [{'role':'user'|'bot','text':...}] (질문 전까지). 반환 (답변, demo여부)"""
+    schedule_question = _is_schedule_question(history, question)
     if not ai_ready():
+        if schedule_question:
+            return ("\uBC30\uCD9C \uC694\uC77C\uC740 \uC9C0\uC5ED\uB9C8\uB2E4 \uB2EC\uB77C\uC694. \uC815\uD655\uD788 \uD655\uC778\uD558\uB824\uBA74 \uC2DC\u00B7\uAD70\u00B7\uAD6C\uC640 \uB3D9 \uB610\uB294 \uBC30\uCD9C \uC7A5\uC18C\uB97C \uC54C\uB824\uC8FC\uC138\uC694. \uD604\uC7AC API \uC5F0\uACB0\uC774 \uC5C6\uC5B4 \uC2E4\uC2DC\uAC04 \uC870\uD68C\uB294 \uD560 \uC218 \uC5C6\uC5B4\uC694.", True)
         for keys, ans in DEMO_ANSWERS:
             if any(k in question for k in keys):
                 return ans, True
@@ -190,8 +205,11 @@ def chat_reply(history, question, img_bytes=None, mime="image/jpeg"):
         parts.insert(0, types.Part.from_bytes(data=img_bytes, mime_type=mime))
     contents.append(types.Content(role="user", parts=parts))
     try:
-        text, _ = _generate(contents, {"system_instruction": SYSTEM,
-                                       "thinking_config": {"thinking_level": "low"}})
+        config = {"system_instruction": SYSTEM,
+                  "thinking_config": {"thinking_level": "low"}}
+        if schedule_question:
+            config["tools"] = [types.Tool(google_search=types.GoogleSearch())]
+        text, _ = _generate(contents, config)
         return text.strip(), False
     except Exception as e:
         return f"앗, 지금 AI 연결이 불안정해요. 잠시 뒤 다시 물어봐 주세요! ({str(e)[:60]})", True

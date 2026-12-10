@@ -182,6 +182,9 @@ header[data-testid="stHeader"] {{ display:none; }}
 .st-key-more [data-testid="stPopoverButton"] > div > div[aria-hidden="true"] {{ display:none !important; }}
 .st-key-back button, .st-key-more button {{ border:none !important; background:transparent !important; padding:0 .3rem; }}
 .st-key-back button p {{ font-size:1.4rem !important; color:#1E2A24; }}
+.live-camera-off {{ width:100%; aspect-ratio:3 / 4; min-height:360px; border-radius:18px; background:#1E2A24; color:#fff;
+  display:flex; align-items:center; justify-content:center; text-align:center; font-weight:600; }}
+.st-key-livecamerabtn button {{ width:100%; }}
 /* ── 폰(좁은 화면): 배치는 그대로, 글자·여백만 줄이기 ── */
 @media (max-width: 640px) {{
   /* ── 폰 풀 화면: 위아래 여백 없이 한 화면(100dvh)에 딱 맞춤 ── */
@@ -209,6 +212,7 @@ header[data-testid="stHeader"] {{ display:none; }}
   .st-key-reportrow [data-testid="stElementContainer"]:last-child {{ top:-2px; }}
   .st-key-camcol [data-testid="stFileUploader"] {{ aspect-ratio:auto; height:var(--cam-h) !important; min-height:var(--cam-h) !important; }}
   .st-key-camcol [data-testid="stFileUploaderDropzone"] {{ height:100% !important; min-height:var(--cam-h); padding:.5rem; }}
+  .live-camera-off {{ aspect-ratio:auto; height:var(--cam-h); min-height:180px; }}
   .st-key-chips button p {{ font-size:.74rem; }}
   .st-key-chips button {{ padding:.1rem .6rem; min-height:28px; }}
   [data-testid="stChatInputTextArea"] {{ font-size:.8rem; }}
@@ -231,6 +235,7 @@ ss.setdefault("img_hash", None)
 ss.setdefault("answer", None)
 ss.setdefault("result_key", None)
 ss.setdefault("live_ack", {"sid": None, "n": 0})
+ss.setdefault("live_camera_on", False)
 
 
 # ───────────── 챗봇 창 (마스코트 누르면 열림) ─────────────
@@ -299,7 +304,8 @@ def chat_window():
 (() => {
   const stateKey = '__bunriscanChatViewport';
   if (!window[stateKey]) {
-    const update = () => {
+    let baseViewportHeight = window.innerHeight;
+    const update = (allowKeyboardFallback = false) => {
       const input = document.activeElement;
       const focusInChatInput = input instanceof Element
         && input.matches('[data-testid="stChatInputTextArea"]');
@@ -307,35 +313,36 @@ def chat_window():
       const visualHeight = window.visualViewport
         ? window.visualViewport.height
         : window.innerHeight;
-      const keyboardFallbackHeight = window.innerHeight - Math.min(280, window.innerHeight * 0.4);
-      const height = focusInChatInput && isMobile
-        ? Math.min(visualHeight, keyboardFallbackHeight)
-        : window.innerHeight;
+      if (!focusInChatInput) baseViewportHeight = window.innerHeight;
+      const visibleHeight = Math.min(window.innerHeight, visualHeight);
+      const keyboardOpen = baseViewportHeight - visibleHeight > 80;
+      let height = baseViewportHeight;
+      if (focusInChatInput && isMobile && keyboardOpen) {
+        height = visibleHeight;
+      } else if (focusInChatInput && isMobile && allowKeyboardFallback) {
+        height = baseViewportHeight - Math.min(280, baseViewportHeight * 0.4);
+      }
       document.documentElement.style.setProperty('--chat-vh', `${height}px`);
     };
-    const updateAfterKeyboard = () => {
+    const updateAfterInputFocus = () => {
       update();
-      window.setTimeout(update, 150);
-      window.setTimeout(update, 400);
+      window.setTimeout(() => update(true), 350);
     };
     const cancelPendingConversationFocus = () => {
       window.__bunriscanChatFocusGeneration =
         (window.__bunriscanChatFocusGeneration || 0) + 1;
     };
-    const focusChatInputOnTap = event => {
+    const cancelConversationFocusOnInputTap = event => {
       const target = event.target instanceof Element ? event.target : null;
       const input = target && target.closest('[data-testid="stChatInputTextArea"]');
-      if (input && !input.disabled) {
-        cancelPendingConversationFocus();
-        if (document.activeElement !== input) input.focus({ preventScroll: true });
-      }
+      if (input && !input.disabled) cancelPendingConversationFocus();
     };
     window[stateKey] = update;
     document.addEventListener('focusin', event => {
       if (event.target instanceof Element
           && event.target.matches('[data-testid="stChatInputTextArea"]')) {
         cancelPendingConversationFocus();
-        updateAfterKeyboard();
+        updateAfterInputFocus();
       } else {
         update();
       }
@@ -348,12 +355,13 @@ def chat_window():
     });
     document.addEventListener('focusout', () => requestAnimationFrame(update));
     if (window.PointerEvent) {
-      document.addEventListener('pointerdown', focusChatInputOnTap, true);
+      document.addEventListener('pointerdown', cancelConversationFocusOnInputTap, true);
     } else {
-      document.addEventListener('touchstart', focusChatInputOnTap, { capture: true, passive: true });
+      document.addEventListener('touchstart', cancelConversationFocusOnInputTap,
+                                { capture: true, passive: true });
     }
     window.addEventListener('resize', update);
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', updateAfterKeyboard);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', update);
   }
   window[stateKey]();
 })();
@@ -442,6 +450,8 @@ def scan_area():
     mode = st.segmented_control("모드", ["라이브(실시간 분석)", "사진(사진 분석)"],
                                 default="라이브(실시간 분석)", required=True,
                                 key="mode", label_visibility="collapsed", width="stretch")
+    if not mode.startswith("라이브"):
+        ss.live_camera_on = False
     row = st.container(key="scanrow", horizontal=True)
     cam = row.container(key="camcol")
     res = row.container(key="rescol")
@@ -458,12 +468,23 @@ def cam_part(mode):
         g = (ss.result or {}).get("g")
         label = (f'<b>{esc(str(g["item_name"]))}</b> · {round(float(g.get("confidence", 0)) * 100)}%'
                  if g else "물건을 가운데에 비춰 주세요")
-        frame = live_camera(ss.live_ack, label, LIVE_MS)
-        if frame and {"sid": frame.get("sid"), "n": frame.get("n")} != ss.live_ack:
-            g = ai.analyze_image(base64.b64decode(frame["img"]), "image/jpeg", fast=True)
-            set_result(g)
-            ss.live_ack = {"sid": frame.get("sid"), "n": frame.get("n")}
-            return True
+        if ss.live_camera_on:
+            frame = live_camera(ss.live_ack, label, LIVE_MS)
+            if frame and {"sid": frame.get("sid"), "n": frame.get("n")} != ss.live_ack:
+                g = ai.analyze_image(base64.b64decode(frame["img"]), "image/jpeg", fast=True)
+                set_result(g)
+                ss.live_ack = {"sid": frame.get("sid"), "n": frame.get("n")}
+                return True
+            button_label, button_type = "카메라 끄기", "secondary"
+        else:
+            st.markdown('<div class="live-camera-off">카메라가 꺼져 있어요</div>', unsafe_allow_html=True)
+            button_label, button_type = "카메라 켜기", "primary"
+        with st.container(key="livecamerabtn"):
+            if st.button(button_label, key="live_camera_toggle", type=button_type, width="stretch"):
+                ss.live_camera_on = not ss.live_camera_on
+                if not ss.live_camera_on:
+                    ss.live_ack = {"sid": None, "n": 0}
+                st.rerun(scope="fragment")
     else:
         shot = st.file_uploader("사진 올리기", label_visibility="collapsed", type=["jpg", "jpeg", "png", "webp"])
         if shot:
