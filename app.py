@@ -95,7 +95,13 @@ header[data-testid="stHeader"] {{ display:none; }}
 .st-key-scanrow {{ flex-wrap:nowrap; gap:1rem; align-items:stretch; }}
 .st-key-resultcard {{ padding-top:14px; }}
 /* 사진 탭: 올리기 칸을 카메라만큼 세로로 길게 */
-.st-key-camcol [data-testid="stFileUploaderDropzone"] {{ min-height: 360px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:.8rem; }}
+.st-key-camcol [data-testid="stFileUploader"] {{ width:100% !important; aspect-ratio:3 / 4; min-height:360px; display:flex !important; }}
+.st-key-camcol [data-testid="stFileUploaderDropzone"] {{ width:100% !important; height:100% !important; min-height:0;
+  flex:1 1 auto; box-sizing:border-box; display:flex !important; flex-direction:column !important;
+  justify-content:center !important; align-items:center !important;
+  text-align:center; gap:.8rem; }}
+.st-key-camcol [data-testid="stFileUploaderDropzone"] > [data-testid="stFileUploaderDropzoneInstructions"] {{ order:0; }}
+.st-key-camcol [data-testid="stFileUploaderDropzone"] > *:has(button) {{ order:1; }}
 [data-testid="stLayoutWrapper"]:has(> .st-key-camcol) {{ flex:55 1 0 !important; min-width:0; }}
 [data-testid="stLayoutWrapper"]:has(> .st-key-rescol) {{ flex:45 1 0 !important; min-width:0; }}
 .st-key-camcol, .st-key-rescol {{ width:100% !important; min-width:0; }}
@@ -188,7 +194,8 @@ header[data-testid="stHeader"] {{ display:none; }}
   .st-key-askrow {{ gap:.3rem; }}
   .st-key-reportrow {{ gap:.3rem; flex-wrap:nowrap; justify-content:space-between; }}
   .st-key-reportrow [data-testid="stElementContainer"]:last-child {{ top:-2px; }}
-  .st-key-camcol [data-testid="stFileUploaderDropzone"] {{ min-height: var(--cam-h); padding:.5rem; }}
+  .st-key-camcol [data-testid="stFileUploader"] {{ aspect-ratio:auto; height:var(--cam-h) !important; min-height:var(--cam-h) !important; }}
+  .st-key-camcol [data-testid="stFileUploaderDropzone"] {{ height:100% !important; min-height:var(--cam-h); padding:.5rem; }}
   .st-key-chips button p {{ font-size:.74rem; }}
   .st-key-chips button {{ padding:.1rem .6rem; min-height:28px; }}
   [data-testid="stChatInputTextArea"] {{ font-size:.8rem; }}
@@ -326,8 +333,8 @@ def result_card():
 @st.fragment
 def scan_area():
     """라이브/사진 + 분석 카드. 이 부분만 다시 그려서 라이브가 끊기지 않아요."""
-    mode = st.segmented_control("모드", ["라이브 (실시간 분석)", "사진 (사진 분석)"],
-                                default="라이브 (실시간 분석)", required=True,
+    mode = st.segmented_control("모드", ["라이브(실시간 분석)", "사진(사진 분석)"],
+                                default="라이브(실시간 분석)", required=True,
                                 key="mode", label_visibility="collapsed", width="stretch")
     row = st.container(key="scanrow", horizontal=True)
     cam = row.container(key="camcol")
