@@ -187,6 +187,7 @@ header[data-testid="stHeader"] {{ display:none; }}
   .st-key-askbox {{ padding:.5rem; }}
   .st-key-askrow {{ gap:.3rem; }}
   .st-key-reportrow {{ gap:.3rem; flex-wrap:nowrap; justify-content:space-between; }}
+  .st-key-reportrow [data-testid="stElementContainer"]:last-child {{ top:-2px; }}
   .st-key-camcol [data-testid="stFileUploaderDropzone"] {{ min-height: var(--cam-h); padding:.5rem; }}
   .st-key-chips button p {{ font-size:.74rem; }}
   .st-key-chips button {{ padding:.1rem .6rem; min-height:28px; }}
