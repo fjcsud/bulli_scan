@@ -143,6 +143,19 @@ header[data-testid="stHeader"] {{ display:none; }}
 .st-key-reportrow button p {{ display:inline-block; text-decoration:none; border-bottom:1px solid currentColor; line-height:1.2; }}
 /* ── 챗봇 창 ── */
 [role="dialog"] > h2 {{ display:none !important; }}
+.stDialog {{ scroll-behavior:smooth; }}
+.stDialog [data-testid="stLayoutWrapper"]:has(> .st-key-chatmessages) {{
+  height:max(64px, min(360px, calc(var(--chat-vh, 100dvh) - 365px))) !important;
+  min-height:0 !important;
+  flex:0 1 auto !important;
+}}
+.stDialog .st-key-chatmessages {{ height:100% !important; min-height:0 !important; }}
+.stDialog:has(.chat-started) .st-key-chips {{ display:none !important; }}
+.stDialog:has(.chat-started) [data-testid="stLayoutWrapper"]:has(> .st-key-chatmessages) {{
+  height:max(64px, min(440px, calc(var(--chat-vh, 100dvh) - 271px))) !important;
+  min-height:0 !important;
+  flex:0 1 auto !important;
+}}
 .st-key-chathead {{ align-items:center; flex-wrap:nowrap; gap:.4rem; padding-right:2rem; border-bottom:1px solid var(--line); padding-bottom:.5rem; }}
 .chat-head {{ display:flex; align-items:center; gap:.6rem; }}
 .chat-head img {{ width:46px; image-rendering:pixelated; }}
@@ -250,23 +263,29 @@ def chat_window():
 
     # 칩·입력 처리 (먼저 받아두고 메시지 그리기 전에 반영)
     q = st.session_state.pop("_chip", None)
-    box = st.container(height=360, border=False, autoscroll=True)
-    chips = st.container(key="chips")
-    for i, (ic, label) in enumerate(CHIPS):
-        if chips.button(f"{ic} {label}", key=f"chip{i}"):
-            q = label
+    show_chips = not any(m["role"] == "user" for m in ss.chat)
+    box = st.container(height=360, border=False, autoscroll=True, key="chatmessages")
+    if show_chips:
+        chips = st.container(key="chips")
+        for i, (ic, label) in enumerate(CHIPS):
+            if chips.button(f"{ic} {label}", key=f"chip{i}"):
+                q = label
     inp = st.chat_input("분리스걸에게 질문하기", accept_file=True,
                         file_type=["jpg", "jpeg", "png", "webp"])
+    focus_after_send = False
     if inp:
         f = inp.files[0] if inp.files else None
         if inp.text or f:
             q = (inp.text, f)
+            focus_after_send = True
     if q:
         with box:
             send(*(q if isinstance(q, tuple) else (q, None)))
 
     d = now()
-    html = [f'<div class="date"><span>{d.year}년 {d.month}월 {d.day}일 {WEEK[d.weekday()]}요일</span></div>']
+    has_chat_started = any(m["role"] == "user" for m in ss.chat)
+    date_class = "date chat-started" if has_chat_started else "date"
+    html = [f'<div class="{date_class}"><span>{d.year}년 {d.month}월 {d.day}일 {WEEK[d.weekday()]}요일</span></div>']
     for m in ss.chat:
         if m["role"] == "bot":
             html.append(f'<div class="row bot"><img src="{MASCOT}"><div class="msg"><div class="b">{esc(m["text"])}</div>'
@@ -275,9 +294,58 @@ def chat_window():
             html.append(f'<div class="row me"><div class="msg"><div class="b">{esc(m["text"])}</div>'
                         f'<div class="t">{m["time"]}</div></div></div>')
     box.markdown("".join(html), unsafe_allow_html=True)
+    st.html("""
+<script>
+(() => {
+  const stateKey = '__bunriscanChatViewport';
+  if (!window[stateKey]) {
+    const update = () => {
+      const inputArea = document.querySelector('[data-testid="stChatInput"]');
+      const focusInInput = inputArea && inputArea.contains(document.activeElement);
+      const visualHeight = window.visualViewport
+        ? window.visualViewport.height
+        : window.innerHeight;
+      const keyboardOpen = window.visualViewport
+        && window.innerHeight - visualHeight > 80;
+      const height = window.visualViewport && (focusInInput || keyboardOpen)
+        ? visualHeight
+        : window.innerHeight;
+      document.documentElement.style.setProperty('--chat-vh', `${height}px`);
+    };
+    window[stateKey] = update;
+    document.addEventListener('focusin', update);
+    document.addEventListener('focusout', () => requestAnimationFrame(update));
+    window.addEventListener('resize', update);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', update);
+  }
+  windowstateKey;
+})();
+</script>
+""", unsafe_allow_javascript=True)
+    if focus_after_send:
+        ss.chat_focus_token += 1
+        focus_script = """<script>
+(() => {
+const focusToken = __FOCUS_TOKEN__;
+window.__bunriscanLastChatFocusToken = focusToken;
+setTimeout(() => {
+  const input = document.querySelector('[data-testid="stChatInputTextArea"]');
+  const conversation = document.querySelector('.st-key-chatmessages');
+  if (input) input.blur();
+  if (conversation) {
+    conversation.setAttribute('tabindex', '-1');
+    conversation.setAttribute('role', 'region');
+    conversation.setAttribute('aria-label', '대화 내용');
+    conversation.focus({ preventScroll: true });
+    conversation.scrollTo({ top: conversation.scrollHeight, behavior: 'smooth' });
+  }
+}, 200);
+})();
+</script>
+""".replace("__FOCUS_TOKEN__", str(ss.chat_focus_token))
+        st.html(focus_script, unsafe_allow_javascript=True)
     if not ai.ai_ready():
         st.markdown('<div class="demo">데모 모드 · .env에 키를 넣으면 AI가 답해요</div>', unsafe_allow_html=True)
-
 
 # ───────────── 메인 화면 ─────────────
 def set_result(g):
