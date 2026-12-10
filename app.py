@@ -34,7 +34,13 @@ TIPS = [  # 한 줄로 보이도록 짧게
 CHIPS = [("🗓️", "관악구 신림동 분리수거 배출 요일은 언제야?"), ("🧾", "영수증은 종이로 버려도 돼?"),
          ("📦", "택배 박스 송장은 어떻게 버려?")]  # 문장 추천 3개 (한 줄씩)
 WEEK = "월화수목금토일"
-LIVE_MS = int(float(os.getenv("LIVE_INTERVAL", "3")) * 1000)  # 라이브 분석 간격(초)
+LIVE_INTERVAL = os.getenv("LIVE_INTERVAL", "").strip()
+if not LIVE_INTERVAL:
+    try:
+        LIVE_INTERVAL = str(st.secrets.get("LIVE_INTERVAL", "3")).strip()
+    except Exception:
+        LIVE_INTERVAL = "3"
+LIVE_MS = int(float(LIVE_INTERVAL) * 1000)  # 라이브 분석 간격(초)
 
 
 def now():

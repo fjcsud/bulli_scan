@@ -10,8 +10,21 @@ HERE = Path(__file__).parent
 load_dotenv(HERE / ".env")
 
 API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+if not API_KEY:
+    try:
+        import streamlit as st
+        API_KEY = str(st.secrets.get("GEMINI_API_KEY", "")).strip()
+    except Exception:
+        pass
 # 붐비면(503 등) 다음 모델로 자동 전환. .env 의 GEMINI_MODEL 이 있으면 맨 앞에.
-MODELS = list(dict.fromkeys(m for m in [os.getenv("GEMINI_MODEL"), "gemini-3.8-flash",
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip()
+if not GEMINI_MODEL:
+    try:
+        import streamlit as st
+        GEMINI_MODEL = str(st.secrets.get("GEMINI_MODEL", "")).strip()
+    except Exception:
+        pass
+MODELS = list(dict.fromkeys(m for m in [GEMINI_MODEL or None, "gemini-3.8-flash",
                                          "gemini-3.6-flash", "gemini-3.5-flash-lite"] if m))
 
 RULES = json.loads((HERE / "rules.json").read_text(encoding="utf-8"))
