@@ -323,7 +323,8 @@ def chat_window():
 </script>
 """, unsafe_allow_javascript=True)
     if focus_after_send:
-        ss.chat_focus_token += 1
+        focus_token = ss.get("chat_focus_token", 0) + 1
+        ss["chat_focus_token"] = focus_token
         focus_script = """<script>
 (() => {
 const focusToken = __FOCUS_TOKEN__;
@@ -342,7 +343,7 @@ setTimeout(() => {
 }, 200);
 })();
 </script>
-""".replace("__FOCUS_TOKEN__", str(ss.chat_focus_token))
+""".replace("__FOCUS_TOKEN__", str(focus_token))
         st.html(focus_script, unsafe_allow_javascript=True)
     if not ai.ai_ready():
         st.markdown('<div class="demo">데모 모드 · .env에 키를 넣으면 AI가 답해요</div>', unsafe_allow_html=True)
