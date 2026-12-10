@@ -1,0 +1,20 @@
+# Secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python-generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# App-generated reports
+reports.jsonl
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
