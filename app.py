@@ -93,6 +93,7 @@ header[data-testid="stHeader"] {{ display:none; }}
 .bubble {{ position:absolute !important; top:-62px; right:0; width:max-content; z-index:3; }}
 .st-key-hellotxt [data-testid="stElementContainer"]:has(.logo), .st-key-mascotcol [data-testid="stElementContainer"]:has(.bubble) {{ position:static; height:0; min-height:0; overflow:visible; }}
 .st-key-scanrow {{ flex-wrap:nowrap; gap:1rem; align-items:stretch; }}
+.st-key-resultcard {{ padding-top:14px; }}
 /* 사진 탭: 올리기 칸을 카메라만큼 세로로 길게 */
 .st-key-camcol [data-testid="stFileUploaderDropzone"] {{ min-height: 360px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:.8rem; }}
 [data-testid="stLayoutWrapper"]:has(> .st-key-camcol) {{ flex:55 1 0 !important; min-width:0; }}
@@ -280,7 +281,7 @@ def set_result(g):
 
 
 def result_card():
-    with st.container(border=True):
+    with st.container(key="resultcard", border=False):
         st.markdown('<div class="card-h">🔍 분석 내용</div>', unsafe_allow_html=True)
         r = ss.result
         if not r:
