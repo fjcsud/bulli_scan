@@ -46,21 +46,20 @@
 
 ```text
 bulli_scan/
-├── .env.example
-├── .gitignore
-├── README.md
-├── ai.py
-├── app.py
-├── args.yaml
-├── best.pt
-├── daily_tip.py
-├── data.yaml
-├── live_cam.py
-├── README.md
-├── requirements.txt
-├── rules.json
-└── assets/
-    └── bunriseugeol.gif
+├── .env.example : Gemini API 키와 실행 환경 설정을 저장하는 로컬 비밀 설정 파일
+├── .gitignore : Git에서 비밀 설정, 캐시, 생성 파일 등을 제외
+├── ai.py : YOLO 모델 추론, Gemini 이미지·챗봇 분석, 클래스 매핑과 배출 규칙 조회를 담당
+├── app.py : 사진·라이브 카메라 입력과 분석 결과, 챗봇 등을 보여주는 Streamlit 앱의 메인 화면
+├── args.yaml : YOLO 학습·검증 설정 기록
+├── best.pt : 앱에서 사용하는 학습된 YOLO 가중치 파일
+├── daily_tip.py : 짜별 한 줄 분리배출 상식을 제공하는 별도 모듈
+├── data.yaml : YOLO 학습 데이터 경로, 클래스 수와 클래스 이름을 정의
+├── live_cam.py : 브라우저 카메라를 열고 분석 프레임을 Streamlit 앱으로 전달
+├── README.md : 앱 기능, 설치·실행 방법과 환경 변수 설정을 설명
+├── requirements.txt : 앱 실행에 필요한 Python 패키지 목록
+├── rules.json : 품목별 분리배출 안내와 상태별 판정 규칙을 담은 데이터
+└── assets/ 
+    └── bunriseugeol.gif : 앱의 마스코트 애니메이션으로, 메인 화면의 캐릭터와 챗봇 창의 아바타에 사용
 ```
 
 ## 설치
