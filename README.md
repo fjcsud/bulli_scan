@@ -76,6 +76,7 @@ streamlit run app.py
 *프로젝트 기본 YOLO 모델을 사용하지 않는 경우 YOLO_MODEL_PATH를 지정해 주세요.
 
 ## 사용 방법
+
 1. 앱을 실행하고 라이브 또는 사진 모드를 선택합니다.
 2. 라이브 모드에서는 카메라를 켜고 분석할 물건을 비춥니다. 사진 모드에서는 이미지를 올립니다.
 3. 분석 결과에서 품목, 상태, 분리배출 판정을 확인합니다.
@@ -83,14 +84,25 @@ streamlit run app.py
 5. 분리배출에 관해 더 궁금한 점은 분리스걸 채팅창에 질문합니다.
 
 ## 프로젝트 구조
-- app.py
-- ai.py
-- live_cam.py
-- rules.json
-- best.pt
-- requirements.txt
-- .env.example
-- assets/
+
+```text
+bulli_scan/
+├── .env.example
+├── .gitignore
+├── README.md
+├── ai.py
+├── app.py
+├── args.yaml
+├── best.pt
+├── daily_tip.py
+├── data.yaml
+├── live_cam.py
+├── README.md
+├── requirements.txt
+├── rules.json
+└── assets/
+    └── bunriseugeol.gif
+```
 
 ## 기술 스택
 - Python
