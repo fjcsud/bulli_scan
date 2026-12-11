@@ -44,12 +44,21 @@
 
 ## 설치
 
+1. 저장소 복제
 ```bash
 git clone https://github.com/fjcsud/bulli_scan.git
 cd bulli_scan
+```
 
+2. 패키지 설치
+```
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
+
+3. Streamlit 실행
+```
+streamlit run app.py
 ```
 
 ## 환경 변수 설정
@@ -67,9 +76,6 @@ YOLO_MODEL_PATH=[YOLO 모델 파일 경로, 선택 사항]
 YOLO_CONFIDENCE=0.25
 
 *프로젝트 기본 YOLO 모델을 사용하지 않는 경우 YOLO_MODEL_PATH를 지정해 주세요.
-
-## 실행
-streamlit run app.py
 
 ## 사용 방법
 1. 앱을 실행하고 라이브 또는 사진 모드를 선택합니다.
@@ -103,4 +109,3 @@ streamlit run app.py
 - Streamlit
 - Google Gemini API
 - Ultralytics YOLO
-
