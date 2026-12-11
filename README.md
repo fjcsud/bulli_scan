@@ -42,6 +42,27 @@
 - Gemini API 키
 - 카메라
 
+## 프로젝트 구조
+
+```text
+bulli_scan/
+├── .env.example
+├── .gitignore
+├── README.md
+├── ai.py
+├── app.py
+├── args.yaml
+├── best.pt
+├── daily_tip.py
+├── data.yaml
+├── live_cam.py
+├── README.md
+├── requirements.txt
+├── rules.json
+└── assets/
+    └── bunriseugeol.gif
+```
+
 ## 설치
 
 1. 저장소 복제
@@ -82,27 +103,6 @@ streamlit run app.py
 3. 분석 결과에서 품목, 상태, 분리배출 판정을 확인합니다.
 4. 추가 질문이 표시되면 해당하는 답을 선택합니다.
 5. 분리배출에 관해 더 궁금한 점은 분리스걸 채팅창에 질문합니다.
-
-## 프로젝트 구조
-
-```text
-bulli_scan/
-├── .env.example
-├── .gitignore
-├── README.md
-├── ai.py
-├── app.py
-├── args.yaml
-├── best.pt
-├── daily_tip.py
-├── data.yaml
-├── live_cam.py
-├── README.md
-├── requirements.txt
-├── rules.json
-└── assets/
-    └── bunriseugeol.gif
-```
 
 ## 기술 스택
 - Python
