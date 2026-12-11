@@ -65,15 +65,13 @@ streamlit run app.py
 
 .env.example 파일을 복사해 .env파일을 만들고, 사용할 설정을 입력합니다.
 
-GEMINI_API_KEY=[Gemini API 키]
-
-GEMINI_MODEL=[사용할 모델, 선택 사항]
-
-LIVE_INTERVAL=3
-
-YOLO_MODEL_PATH=[YOLO 모델 파일 경로, 선택 사항]
-
-YOLO_CONFIDENCE=0.25
+| 변수 | 설명 | 기본값 |
+|---|---|---|
+| `GEMINI_API_KEY` | Gemini API 키 | 미설정 시 AI 기능 사용 불가 |
+| `GEMINI_MODEL` | 우선 사용할 Gemini 모델 | `gemini-3.5-flash-lite` |
+| `LIVE_INTERVAL` | 라이브 분석 간격(초) | `3` |
+| `YOLO_MODEL_PATH` | YOLO 모델 파일 경로 | 프로젝트 폴더의 `best.pt` |
+| `YOLO_CONFIDENCE` | YOLO 감지 신뢰도 기준 | `0.25` |
 
 *프로젝트 기본 YOLO 모델을 사용하지 않는 경우 YOLO_MODEL_PATH를 지정해 주세요.
 
@@ -83,16 +81,6 @@ YOLO_CONFIDENCE=0.25
 3. 분석 결과에서 품목, 상태, 분리배출 판정을 확인합니다.
 4. 추가 질문이 표시되면 해당하는 답을 선택합니다.
 5. 분리배출에 관해 더 궁금한 점은 분리스걸 채팅창에 질문합니다.
-
-## 설정
-
-| 변수 | 설명 | 기본값 |
-|---|---|---|
-| `GEMINI_API_KEY` | Gemini API 키 | 미설정 시 AI 기능 사용 불가 |
-| `GEMINI_MODEL` | 우선 사용할 Gemini 모델 | `gemini-3.5-flash-lite` |
-| `LIVE_INTERVAL` | 라이브 분석 간격(초) | `3` |
-| `YOLO_MODEL_PATH` | YOLO 모델 파일 경로 | 프로젝트 폴더의 `best.pt` |
-| `YOLO_CONFIDENCE` | YOLO 감지 신뢰도 기준 | `0.25` |
 
 ## 프로젝트 구조
 - app.py
