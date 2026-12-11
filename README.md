@@ -63,8 +63,6 @@ YOLO_MODEL_PATH=[YOLO 모델 파일 경로, 선택 사항]
 
 YOLO_CONFIDENCE=0.25
 
-*Gemini API 키가 없을 경우 데모 모드로 실행됩니다.
-
 *프로젝트 기본 YOLO 모델을 사용하지 않는 경우 YOLO_MODEL_PATH를 지정해 주세요.
 
 ## 실행
@@ -81,7 +79,7 @@ streamlit run app.py
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
-| `GEMINI_API_KEY` | Gemini API 키 | 설정하지 않으면 데모 모드 |
+| `GEMINI_API_KEY` | Gemini API 키 | 미설정 시 AI 기능 사용 불가 |
 | `GEMINI_MODEL` | 우선 사용할 Gemini 모델 | `gemini-3.5-flash-lite` |
 | `LIVE_INTERVAL` | 라이브 분석 간격(초) | `3` |
 | `YOLO_MODEL_PATH` | YOLO 모델 파일 경로 | 프로젝트 폴더의 `best.pt` |
