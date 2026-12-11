@@ -44,10 +44,13 @@
 
 ## 설치
 
-bash
-git clone [저장소 URL]
-cd [프로젝트 폴더]
+```bash
+git clone https://github.com/fjcsud/bulli_scan.git
+cd bulli_scan
+
+python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
 
 ## 환경 변수 설정
 
